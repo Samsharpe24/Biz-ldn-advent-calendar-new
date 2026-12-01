@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Biz-LDN Advent Calendar</title>
 
-  <!-- Google Fonts: Playfair Display for festive editorial headings, Inter for crisp UI -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,92 +12,53 @@
     rel="stylesheet"
   />
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            pine: {
-              950: '#081713',
-              900: '#0f2922',
-              800: '#163b31',
-              700: '#1e4e41',
-            },
+            pine: { 950: '#081713', 900: '#0f2922', 800: '#163b31', 700: '#1e4e41' },
             slatebg: '#0d1821',
-            champagne: {
-              300: '#ebd282',
-              400: '#dfbf5c',
-              500: '#d4af37',
-              600: '#b59224',
-            },
-            cream: {
-              50: '#fdfbf7',
-              100: '#f8f3e9',
-              200: '#efe6d5',
-            },
+            champagne: { 300: '#ebd282', 400: '#dfbf5c', 500: '#d4af37', 600: '#b59224' },
+            cream: { 50: '#fdfbf7', 100: '#f8f3e9', 200: '#efe6d5' }
           },
           fontFamily: {
             serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
     };
   </script>
 
-  <!-- Custom CSS for 3D door swing animation, shake feedback, and winter polish -->
   <style>
     body {
       background: radial-gradient(circle at top center, #163b31 0%, #0f2922 42%, #0d1821 100%);
       min-height: 100vh;
       overflow-x: hidden;
     }
-
-    /* 3D Door Perspective Container */
-    .door-scene {
-      perspective: 1100px;
-    }
-
+    .door-scene { perspective: 1100px; }
     .door-leaf {
       transform-origin: left center;
       transform-style: preserve-3d;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.3s ease,
-        border-color 0.3s ease;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
       will-change: transform;
     }
-
-    /* Slight inviting ajar tilt when hovering an unlocked closed door */
-    .door-scene:not(.is-opened):not(.is-locked):not(.is-edit):hover .door-leaf {
+    .door-scene:not(.is-opened):not(.is-locked):hover .door-leaf {
       transform: rotateY(-18deg);
       box-shadow: 10px 14px 28px rgba(0, 0, 0, 0.45);
       border-color: rgba(212, 175, 55, 0.85);
     }
-
-    /* Opened state: door swings open smoothly to reveal the cream interior */
     .door-scene.is-opened .door-leaf {
       transform: rotateY(-112deg);
       box-shadow: -6px 10px 24px rgba(0, 0, 0, 0.45);
     }
-
-    /* In Edit Mode, keep doors flat so editing feels clear and tactile */
-    .door-scene.is-edit .door-leaf {
-      transform: rotateY(0deg);
-    }
-
-    .door-front,
-    .door-back {
+    .door-front, .door-back {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
-
-    .door-back {
-      transform: rotateY(180deg);
-    }
-
-    /* Friendly horizontal shake animation for locked doors */
+    .door-back { transform: rotateY(180deg); }
     @keyframes lockedShake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-6px) rotate(-1deg); }
@@ -106,877 +66,173 @@
       60% { transform: translateX(-4px) rotate(-0.5deg); }
       80% { transform: translateX(4px) rotate(0.5deg); }
     }
-
-    .animate-shake {
-      animation: lockedShake 0.42s ease-in-out;
-    }
-
-    /* Modal pop-in animation */
+    .animate-shake { animation: lockedShake 0.42s ease-in-out; }
     @keyframes modalPop {
       0% { opacity: 0; transform: scale(0.95) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-
-    .animate-modal {
-      animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Subtle festive dot pattern on door fronts */
+    .animate-modal { animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .door-pattern {
       background-image: radial-gradient(rgba(212, 175, 55, 0.12) 1px, transparent 1px);
       background-size: 14px 14px;
-    }
-
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b1b17;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #234c40;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #d4af37;
     }
   </style>
 </head>
 <body class="font-sans text-cream-50 antialiased selection:bg-champagne-500/30 selection:text-cream-50">
 
-  <!-- Background Gently Falling Snow Canvas -->
-  <canvas
-    id="snowCanvas"
-    class="fixed inset-0 w-full h-full pointer-events-none z-0"
-    aria-hidden="true"
-  ></canvas>
+  <canvas id="snowCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50" aria-hidden="true"></canvas>
 
-  <!-- Celebratory Confetti Burst Canvas (Overlay) -->
-  <canvas
-    id="confettiCanvas"
-    class="fixed inset-0 w-full h-full pointer-events-none z-50"
-    aria-hidden="true"
-  ></canvas>
-
-  <!-- Main App Wrapper -->
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
     <!-- Top Utility Bar -->
-    <nav
-      aria-label="Calendar controls"
-      class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-pine-950/75 backdrop-blur-md border border-champagne-500/25 rounded-2xl p-3 sm:p-4 shadow-xl mb-8"
-    >
-      <!-- Date Status & Optional Admin Mode Toggle (Visible only if ?edit=1 in URL) -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-pine-900/90 border border-white/10 text-xs sm:text-sm font-medium text-champagne-300">
-          <svg class="w-4 h-4 text-champagne-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span id="liveDateStatus">Loading date...</span>
-        </div>
-
-        <!-- Admin Mode Switcher (Hidden for regular teammates; shown with ?edit=1) -->
-        <div
-          id="adminModeGroup"
-          role="group"
-          aria-label="Unlock mode"
-          class="hidden rounded-xl bg-pine-900/90 p-1 border border-white/10"
-        >
-          <button
-            id="btnModeLive"
-            type="button"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200"
-          >
-            Live Dec Mode
-          </button>
-          <button
-            id="btnModePreview"
-            type="button"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200"
-          >
-            Preview All
-          </button>
-        </div>
+    <nav aria-label="Calendar controls" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-pine-950/75 backdrop-blur-md border border-champagne-500/25 rounded-2xl p-3 sm:p-4 shadow-xl mb-8">
+      <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-pine-900/90 border border-white/10 text-xs sm:text-sm font-medium text-champagne-300">
+        <span>📅</span>
+        <span id="liveDateStatus">December 1 – 24</span>
       </div>
 
-      <!-- Progress Tracker & Reset / Admin Customize -->
       <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3">
-        <!-- Progress Pill -->
         <div class="flex items-center gap-3 bg-pine-900/80 border border-white/10 rounded-xl px-3.5 py-2">
           <div class="text-xs font-medium text-cream-200 whitespace-nowrap">
             Opened: <span id="progressCount" class="text-champagne-300 font-bold">0 / 24</span>
           </div>
           <div class="w-24 sm:w-28 h-2 bg-pine-950 rounded-full overflow-hidden border border-white/10">
-            <div
-              id="progressBar"
-              class="h-full bg-gradient-to-r from-champagne-500 to-champagne-300 rounded-full transition-all duration-500"
-              style="width: 0%"
-            ></div>
+            <div id="progressBar" class="h-full bg-gradient-to-r from-champagne-500 to-champagne-300 rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- Teammate Reset Doors Button -->
-        <button
-          id="btnCloseAllTeam"
-          type="button"
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-pine-900/80 hover:bg-pine-800 border border-white/15 text-cream-200 transition-colors"
-        >
+        <button id="btnResetDoors" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-pine-900/80 hover:bg-pine-800 border border-white/15 text-cream-200 transition-colors">
           Reset Doors
-        </button>
-
-        <!-- Customize Button (Hidden unless ?edit=1) -->
-        <button
-          id="btnToggleEdit"
-          type="button"
-          class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all duration-200 items-center gap-2 shadow-sm"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-          <span id="btnToggleEditText">Customize</span>
         </button>
       </div>
     </nav>
 
-    <!-- Header Section -->
+    <!-- Header -->
     <header class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 px-2">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-champagne-500/15 border border-champagne-500/35 text-champagne-300 text-xs font-semibold tracking-wider uppercase mb-4">
         <span>❄️</span>
         <span>December 1 – 24</span>
         <span>✨</span>
       </div>
-      <h1
-        id="calendarTitle"
-        class="font-serif text-3xl sm:text-5xl font-bold text-cream-50 tracking-tight leading-tight drop-shadow-sm"
-      >
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold text-cream-50 tracking-tight leading-tight drop-shadow-sm">
         Biz-LDN Advent Calendar
       </h1>
-      <p
-        id="calendarSubtitle"
-        class="mt-3 text-sm sm:text-base text-cream-200/85 max-w-2xl mx-auto leading-relaxed"
-      >
+      <p class="mt-3 text-sm sm:text-base text-cream-200/85 max-w-2xl mx-auto leading-relaxed">
         24 days of trivia, challenges & year-end cheer
       </p>
     </header>
 
-    <!-- Edit Mode Control Drawer (Accessible via ?edit=1) -->
-    <section
-      id="editBanner"
-      class="hidden mb-8 bg-cream-50 text-pine-950 rounded-2xl p-5 sm:p-6 border-2 border-champagne-500 shadow-2xl animate-modal"
-      aria-label="Calendar customization tools"
-    >
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-pine-900/10">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-champagne-500 text-pine-950 text-xs font-bold">✎</span>
-            <h2 class="font-serif text-xl font-bold text-pine-950">Customize Your Team Calendar</h2>
-          </div>
-          <p class="text-xs sm:text-sm text-pine-900/75 mt-1">
-            Edit the header below, or click any of the 24 doors to edit its message. Use "Export JSON" to back up changes.
-          </p>
-        </div>
-        <button
-          id="btnDoneEditing"
-          type="button"
-          class="self-start md:self-center px-4 py-2 rounded-xl bg-pine-900 hover:bg-pine-800 text-cream-50 text-sm font-semibold transition-colors shadow-sm whitespace-nowrap"
-        >
-          Done Customizing
-        </button>
-      </div>
-
-      <!-- Editable Title & Subtitle Inputs -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-        <div>
-          <label for="inputCalendarTitle" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1.5">
-            Calendar Title
-          </label>
-          <input
-            id="inputCalendarTitle"
-            type="text"
-            maxlength="80"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-pine-950 text-sm focus:outline-none focus:ring-2 focus:ring-champagne-500"
-          />
-        </div>
-        <div>
-          <label for="inputCalendarSubtitle" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1.5">
-            Calendar Subtitle
-          </label>
-          <input
-            id="inputCalendarSubtitle"
-            type="text"
-            maxlength="140"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-pine-950 text-sm focus:outline-none focus:ring-2 focus:ring-champagne-500"
-          />
-        </div>
-      </div>
-
-      <!-- Export / Import / Reset Controls -->
-      <div class="flex flex-wrap items-center gap-2.5 mt-5 pt-4 border-t border-pine-900/10">
-        <button
-          id="btnExportJson"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-champagne-500/20 hover:bg-champagne-500/30 border border-champagne-600/30 text-pine-950 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5"
-        >
-          Export JSON
-        </button>
-
-        <button
-          id="btnImportJson"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-pine-900/10 hover:bg-pine-900/15 border border-pine-900/15 text-pine-950 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5"
-        >
-          Import JSON
-        </button>
-        <input id="fileImportInput" type="file" accept=".json,application/json" class="hidden" />
-
-        <div class="flex-1"></div>
-
-        <button
-          id="btnResetDefaults"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold transition-colors"
-        >
-          Restore Biz-LDN Defaults
-        </button>
-      </div>
-    </section>
-
-    <!-- 24-Door Responsive Grid -->
+    <!-- 24-Door Grid -->
     <main>
-      <div
-        id="doorsGrid"
-        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"
-        aria-label="24 Advent Calendar Doors"
-      >
-        <!-- Doors rendered dynamically -->
-      </div>
+      <div id="doorsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5" aria-label="24 Advent Calendar Doors"></div>
     </main>
 
-    <!-- Subtle Footer -->
+    <!-- Footer -->
     <footer class="mt-12 pt-6 border-t border-white/10 text-center text-xs text-cream-200/60 flex flex-col sm:flex-row items-center justify-between gap-2">
       <p>Biz-LDN Advent Calendar — Open each day's door and jump into the team channel to enter the wheel!</p>
       <p class="text-champagne-300/75">Happy Holidays ✨</p>
     </footer>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- INTERACTIVE DAY CONTENT MODAL                                           -->
-  <!-- ======================================================================= -->
-  <div
-    id="dayModal"
-    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-pine-950/80 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modalTitle"
-  >
-    <div
-      id="dayModalCard"
-      class="relative w-full max-w-lg bg-cream-50 text-pine-950 rounded-3xl shadow-2xl border-2 border-champagne-500/60 overflow-hidden animate-modal max-h-[90vh] flex flex-col"
-    >
-      <!-- Top Decorative Header Band -->
+  <!-- Day Modal -->
+  <div id="dayModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-pine-950/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="relative w-full max-w-lg bg-cream-50 text-pine-950 rounded-3xl shadow-2xl border-2 border-champagne-500/60 overflow-hidden animate-modal max-h-[90vh] flex flex-col">
       <div class="bg-gradient-to-r from-pine-900 via-pine-800 to-pine-900 px-6 py-5 text-cream-50 flex items-center justify-between border-b border-champagne-500/40">
         <div class="flex items-center gap-3">
-          <span id="modalIcon" class="text-3xl leading-none select-none" aria-hidden="true">❄️</span>
+          <span id="modalIcon" class="text-3xl leading-none select-none">❄️</span>
           <div>
-            <p id="modalDayLabel" class="text-xs font-bold uppercase tracking-widest text-champagne-300">
-              December 1
-            </p>
-            <span
-              id="modalCategoryBadge"
-              class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-champagne-500/20 text-champagne-300 border border-champagne-500/40"
-            >
-              Trivia
-            </span>
+            <p id="modalDayLabel" class="text-xs font-bold uppercase tracking-widest text-champagne-300">December 1</p>
+            <span id="modalCategoryBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-champagne-500/20 text-champagne-300 border border-champagne-500/40">Trivia</span>
           </div>
         </div>
-        <button
-          id="btnCloseDayModal"
-          type="button"
-          aria-label="Close modal"
-          class="p-2 rounded-full text-cream-200 hover:text-white hover:bg-white/10 transition-colors"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <button id="btnCloseDayModal" type="button" aria-label="Close modal" class="p-2 rounded-full text-cream-200 hover:text-white hover:bg-white/10 transition-colors">✕</button>
       </div>
 
-      <!-- Scrollable Modal Body -->
       <div class="p-6 sm:p-7 overflow-y-auto space-y-5">
-        <h2 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-bold text-pine-950 leading-snug">
-          Day Title
-        </h2>
+        <h2 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-bold text-pine-950 leading-snug"></h2>
+        <p id="modalMessage" class="text-pine-900/90 text-sm sm:text-base leading-relaxed whitespace-pre-line"></p>
 
-        <p id="modalMessage" class="text-pine-900/90 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-          Day message content goes here.
-        </p>
-
-        <!-- Trivia / Riddle Answer Reveal Section -->
         <div id="modalAnswerSection" class="hidden pt-1">
-          <button
-            id="btnRevealAnswer"
-            type="button"
-            class="w-full px-4 py-3 rounded-xl bg-pine-900/5 hover:bg-pine-900/10 border border-pine-900/15 text-pine-900 text-sm font-semibold transition-all flex items-center justify-between"
-          >
+          <button id="btnRevealAnswer" type="button" class="w-full px-4 py-3 rounded-xl bg-pine-900/5 hover:bg-pine-900/10 border border-pine-900/15 text-pine-900 text-sm font-semibold transition-all flex items-center justify-between">
             <span class="flex items-center gap-2">
               <span>💡</span>
               <span id="btnRevealAnswerText">Reveal Answer</span>
             </span>
-            <svg id="revealChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
+            <span id="revealChevron" class="transition-transform duration-200">▼</span>
           </button>
-          <div
-            id="modalAnswerBox"
-            class="hidden mt-2.5 p-4 rounded-xl bg-champagne-500/15 border border-champagne-500/40 text-pine-950 text-sm leading-relaxed font-medium"
-          ></div>
-        </div>
-
-        <!-- Optional External Link Button -->
-        <div id="modalLinkSection" class="hidden">
-          <a
-            id="modalLinkBtn"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-champagne-500 hover:bg-champagne-400 text-pine-950 text-sm font-semibold transition-colors shadow-sm"
-          >
-            <span id="modalLinkLabel">Open Link</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
-          </a>
+          <div id="modalAnswerBox" class="hidden mt-2.5 p-4 rounded-xl bg-champagne-500/15 border border-champagne-500/40 text-pine-950 text-sm leading-relaxed font-medium"></div>
         </div>
       </div>
 
-      <!-- Modal Footer Actions -->
-      <div class="px-6 py-4 bg-cream-100 border-t border-pine-900/10 flex flex-wrap items-center justify-between gap-3">
-        <button
-          id="btnCopyPrompt"
-          type="button"
-          class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-pine-900 hover:bg-pine-800 text-cream-50 text-sm font-semibold transition-all flex items-center justify-center gap-2 shadow-sm"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-          </svg>
+      <div class="px-6 py-4 bg-cream-100 border-t border-pine-900/10 flex items-center justify-between gap-3">
+        <button id="btnCopyPrompt" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-pine-900 hover:bg-pine-800 text-cream-50 text-sm font-semibold transition-all flex items-center justify-center gap-2 shadow-sm">
+          <span>📋</span>
           <span id="copyBtnText">Copy to Slack / Teams</span>
         </button>
-
-        <button
-          id="btnQuickEditDay"
-          type="button"
-          class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold text-pine-900/70 hover:text-pine-950 hover:bg-pine-900/5 transition-colors"
-        >
-          ✎ Edit Day
-        </button>
       </div>
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- DAY EDITOR MODAL (Visible only in ?edit=1 Admin Mode)                   -->
-  <!-- ======================================================================= -->
-  <div
-    id="editorModal"
-    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-pine-950/80 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="editorModalHeading"
-  >
-    <div class="relative w-full max-w-xl bg-cream-50 text-pine-950 rounded-3xl shadow-2xl border-2 border-champagne-500 overflow-hidden animate-modal max-h-[92vh] flex flex-col">
-      <div class="bg-pine-900 px-6 py-4 text-cream-50 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-champagne-300">Customize Door</p>
-          <h2 id="editorModalHeading" class="font-serif text-xl font-bold">Edit December 1</h2>
-        </div>
-        <button
-          id="btnCloseEditorModal"
-          type="button"
-          aria-label="Close editor"
-          class="p-2 rounded-full text-cream-200 hover:text-white hover:bg-white/10 transition-colors"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm" aria-live="polite"></div>
 
-      <form id="dayEditorForm" class="p-6 overflow-y-auto space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="sm:col-span-2">
-            <label for="editCategory" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1">
-              Category
-            </label>
-            <select
-              id="editCategory"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-sm text-pine-950 focus:outline-none focus:ring-2 focus:ring-champagne-500"
-            >
-              <option value="Team Icebreaker">Team Icebreaker</option>
-              <option value="Trivia">Trivia</option>
-              <option value="Riddle">Riddle</option>
-              <option value="Shoutout">Shoutout</option>
-              <option value="Quick Break">Quick Break</option>
-              <option value="Fun Challenge">Fun Challenge</option>
-              <option value="Year-End Reflection">Year-End Reflection</option>
-              <option value="Year-End Celebration">Year-End Celebration</option>
-            </select>
-          </div>
-          <div>
-            <label for="editIcon" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1">
-              Motif / Emoji
-            </label>
-            <input
-              id="editIcon"
-              type="text"
-              maxlength="4"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-center text-lg focus:outline-none focus:ring-2 focus:ring-champagne-500"
-              placeholder="❄️"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label for="editTitle" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1">
-            Title
-          </label>
-          <input
-            id="editTitle"
-            type="text"
-            required
-            maxlength="90"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-sm text-pine-950 focus:outline-none focus:ring-2 focus:ring-champagne-500"
-          />
-        </div>
-
-        <div>
-          <label for="editMessage" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1">
-            Message / Team Activity
-          </label>
-          <textarea
-            id="editMessage"
-            rows="4"
-            required
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-sm text-pine-950 focus:outline-none focus:ring-2 focus:ring-champagne-500"
-          ></textarea>
-        </div>
-
-        <div>
-          <label for="editAnswer" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1">
-            Hidden Answer (Optional — for Trivia or Riddles)
-          </label>
-          <input
-            id="editAnswer"
-            type="text"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-sm text-pine-950 focus:outline-none focus:ring-2 focus:ring-champagne-500"
-            placeholder="Leave blank if this day isn't a riddle or trivia"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div>
-            <label for="editLinkUrl" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1">
-              External Link URL (Optional)
-            </label>
-            <input
-              id="editLinkUrl"
-              type="url"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-sm text-pine-950 focus:outline-none focus:ring-2 focus:ring-champagne-500"
-              placeholder="https://..."
-            />
-          </div>
-          <div>
-            <label for="editLinkLabel" class="block text-xs font-semibold uppercase tracking-wider text-pine-900/70 mb-1">
-              Link Button Label (Optional)
-            </label>
-            <input
-              id="editLinkLabel"
-              type="text"
-              maxlength="40"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pine-900/20 text-sm text-pine-950 focus:outline-none focus:ring-2 focus:ring-champagne-500"
-              placeholder="Open Link"
-            />
-          </div>
-        </div>
-
-        <div class="pt-4 border-t border-pine-900/10 flex items-center justify-end gap-3">
-          <button
-            id="btnCancelEdit"
-            type="button"
-            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-pine-900/75 hover:bg-pine-900/5 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2.5 rounded-xl bg-pine-900 hover:bg-pine-800 text-cream-50 text-sm font-semibold transition-colors shadow-sm"
-          >
-            Save Changes
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- CUSTOM CONFIRMATION DIALOG                                              -->
-  <!-- ======================================================================= -->
-  <div
-    id="confirmModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-pine-950/80 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="confirmTitle"
-  >
-    <div class="w-full max-w-md bg-cream-50 text-pine-950 rounded-2xl p-6 shadow-2xl border border-champagne-500/50 animate-modal">
-      <h3 id="confirmTitle" class="font-serif text-xl font-bold text-pine-950">Are you sure?</h3>
-      <p id="confirmMessage" class="mt-2 text-sm text-pine-900/80 leading-relaxed"></p>
-      <div class="mt-6 flex items-center justify-end gap-3">
-        <button
-          id="btnConfirmCancel"
-          type="button"
-          class="px-4 py-2 rounded-xl text-sm font-semibold text-pine-900/75 hover:bg-pine-900/5 transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          id="btnConfirmAccept"
-          type="button"
-          class="px-4 py-2 rounded-xl bg-pine-900 hover:bg-pine-800 text-cream-50 text-sm font-semibold transition-colors shadow-sm"
-        >
-          Confirm
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- TOAST NOTIFICATION CONTAINER                                            -->
-  <!-- ======================================================================= -->
-  <div
-    id="toastContainer"
-    class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"
-    aria-live="polite"
-  ></div>
-
-  <!-- ======================================================================= -->
-  <!-- APPLICATION JAVASCRIPT                                                  -->
-  <!-- ======================================================================= -->
   <script>
     (function () {
-      'use strict';
+      const STORAGE_KEY_OPENED = 'bizLdnAdvent_opened_2026';
+      const isPreview = new URLSearchParams(window.location.search).get('preview') === '1';
 
-      // -----------------------------------------------------------------------
-      // 1. CUSTOM BIZ-LDN 24-DAY CONTENT (Fresh storage key so edits load immediately)
-      // -----------------------------------------------------------------------
-      const STORAGE_KEY_CONFIG = 'bizLdnAdventCalendar_config_2026_v2';
-      const STORAGE_KEY_OPENED = 'bizLdnAdventCalendar_opened_2026_v2';
+      const DAYS = [
+        { day: 1, category: 'Trivia', icon: '❄️', title: 'Christmas Trivia', message: 'Dating back to a 1974 marketing campaign. Eating fried chicken from KFC is a popular festive tradition in which country?', answer: 'Japan' },
+        { day: 2, category: 'Trivia', icon: '❄️', title: 'Christmas Trivia', message: "Which country has gifted a tall Christmas tree to London's Trafalgar Square every year since 1947 in gratitude for British support during World War II. Get the right answer to enter the wheel", answer: 'Norway' },
+        { day: 3, category: 'Fun Challenge', icon: '🧘', title: 'Christmas gif Challenge', message: 'Everyone post their favourite Christmas gif. We vote on the best, top three votes enter the wheel.', answer: '' },
+        { day: 4, category: 'Shoutout', icon: '🌟', title: 'Unsung Hero Shoutout', message: 'Give a quick shoutout to a teammate who has quietly set the bar high, answered a tricky question, or made a busy week smoother recently. Every nomination goes onto the wheel.', answer: '' },
+        { day: 5, category: 'Trivia', icon: '🎵', title: 'Christmas Trivia', message: 'What is the best-selling Christmas song ever?', answer: 'White Christmas - Bing Crosby' },
+        { day: 6, category: 'Fun Challenge', icon: '❄️', title: 'Christmas Stories', message: 'Share your favourite Christmas story. Everyone who shares a story enters the wheel', answer: '' },
+        { day: 7, category: 'Team Icebreaker', icon: '🥧', title: 'Christmas Hot Takes', message: 'Give us your biggest Christmas hot take. If anyone agrees with you, you enter the wheel.', answer: '' },
+        { day: 8, category: 'Trivia', icon: '💡', title: 'Christmas Trivia', message: "How many Islands are named 'Christmas'? Get the right answer to enter the wheel.", answer: '2' },
+        { day: 9, category: 'Trivia', icon: '👀', title: 'Christmas Trivia', message: "What is the highest grossing Christmas film? (Harry Potter doesn't count) Get the right answer to enter the wheel.", answer: 'Home Alone' },
+        { day: 10, category: 'Fun Challenge', icon: '❄️', title: 'Christmas pics', message: 'Send a Christmas themed picture of yourself into the channel for an entry onto the wheel.', answer: '' },
+        { day: 11, category: 'Fun Challenge', icon: '🎬', title: 'Three-Word Movie Pitch', message: 'Describe a favourite Christmas film using ONLY three words. If your teammates guesses which film it is, you both enter the wheel.', answer: '' },
+        { day: 12, category: 'Shoutout', icon: '😄', title: 'Favourite Team Laugh', message: 'Think back over the last 12 months: What was a funny meeting moment, memorable typo, pet cameo on video, or inside joke that genuinely made your day? Comment in the thread for an entry on the wheel.', answer: '' },
+        { day: 13, category: 'Team Icebreaker', icon: '🪴', title: 'Desk Companion Check', message: 'Share a photo of something that keeps you company while you work: a pet, a plant, a sculpture, or a cozy lamp. Post a picture for an entry on the wheel.', answer: '' },
+        { day: 14, category: 'Riddle', icon: '🕰️', title: 'Calendar Brainteaser', message: 'What occurs once in a minute, twice in a moment, and never in a thousand years? (You might not want to show people your answer). Get the right answer for a spin of the wheel.', answer: 'The letter "M"!' },
+        { day: 15, category: 'Year-End Reflection', icon: '🏆', title: 'A Quiet Win to Celebrate', message: 'We often rush straight to the next deadline. Share one project, milestone, or habit from this year that you are genuinely proud of; no win is too small. Share for an entry on the wheel.', answer: '' },
+        { day: 16, category: 'Team Icebreaker', icon: '🚶', title: 'Christmas shopping', message: "Not long to go! If you've got all your Christmas shopping done, you get an entry on the wheel. Let us know (we'll know if you're lying).", answer: '' },
+        { day: 17, category: 'Fun Challenge', icon: '✨', title: 'Your Year in 3 Emojis', message: 'Sum up your year in three emojis and post them in the team channel for an entry on the wheel.', answer: '' },
+        { day: 18, category: 'Team Icebreaker', icon: '🫖', title: 'Warm Drinks', message: 'Let us know your favourite warm drink to have at Christmas for an entry to the wheel.', answer: '' },
+        { day: 19, category: 'Shoutout', icon: '🤝', title: 'Thank You for Teaching Me...', message: 'Tag a colleague who taught you something helpful this year, whether it was a Kraken tip, a clearer way to communicate, or a fresh perspective on a tough problem.', answer: '' },
+        { day: 20, category: 'Team Icebreaker', icon: '🍲', title: 'Ultimate Cold-Weather Comfort Meal', message: 'When it is chilly outside, what is your #1 comfort meal, soup, or baked treat? Share the dish (and a link to the recipe if you have a favourite!). Share for an entry on the wheel.', answer: '' },
+        { day: 21, category: 'Team Icebreaker', icon: '🌙', title: 'The best-worst Christmas Films', message: "There are some really cheesy Christmas films. What do you think is the worst Christmas film that you can't help but watch every year. Post your nominations in the channel and we'll vote for the top three best/worst who will enter the wheel.", answer: '' },
+        { day: 22, category: 'Riddle', icon: '✉️', title: 'Riddle', message: 'I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. I have roads, but no cars. What am I?', answer: 'A map!' },
+        { day: 23, category: 'Year-End Reflection', icon: '🧭', title: 'One Curiosity for Next Year', message: 'Skip the pressure of strict resolutions! Instead, share one thing you are simply curious to try, read, visit, or explore in the new year.', answer: '' },
+        { day: 24, category: 'Year-End Celebration', icon: '🥂', title: 'Cheers to an Incredible Team!', message: 'We made it through all 24 days. Thank you for the collaboration, kindness, creativity, and good laughs you bring to this team every single day.\n\nWishing you a restful, joyful break and a bright start to the new year! ✨\n\nEveryone gets a cheeky ThanksBen!!', answer: '' }
+      ];
 
-      const DEFAULT_CONFIG = {
-        title: 'Biz-LDN Advent Calendar',
-        subtitle: '24 days of trivia, challenges & year-end cheer',
-        days: [
-          {
-            day: 1,
-            category: 'Trivia',
-            icon: '❄️',
-            title: 'Christmas Trivia',
-            message:
-              'Dating back to a 1974 marketing campaign. Eating fried chicken from KFC is a popular festive tradition in which country?',
-            answer: 'Japan',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 2,
-            category: 'Trivia',
-            icon: '❄️',
-            title: 'Christmas Trivia',
-            message:
-              "Which country has gifted a tall Christmas tree to London's Trafalgar Square every year since 1947 in gratitude for British support during World War II. Get the right answer to enter the wheel",
-            answer: 'Norway',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 3,
-            category: 'Fun Challenge',
-            icon: '🧘',
-            title: 'Christmas gif Challenge',
-            message:
-              'Everyone post their favourite Christmas gif. We vote on the best, top three votes enter the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 4,
-            category: 'Shoutout',
-            icon: '🌟',
-            title: 'Unsung Hero Shoutout',
-            message:
-              'Give a quick shoutout to a teammate who has quietly set the bar high, answered a tricky question, or made a busy week smoother recently. Every nomination goes onto the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 5,
-            category: 'Trivia',
-            icon: '🎵',
-            title: 'Christmas Trivia',
-            message: 'What is the best-selling Christmas song ever?',
-            answer: 'White Christmas - Bing Crosby',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 6,
-            category: 'Fun Challenge',
-            icon: '❄️',
-            title: 'Christmas Stories',
-            message:
-              'Share your favourite Christmas story. Everyone who shares a story enters the wheel',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 7,
-            category: 'Team Icebreaker',
-            icon: '🥧',
-            title: 'Christmas Hot Takes',
-            message:
-              'Give us your biggest Christmas hot take. If anyone agrees with you, you enter the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 8,
-            category: 'Trivia',
-            icon: '💡',
-            title: 'Christmas Trivia',
-            message:
-              "How many Islands are named 'Christmas'? Get the right answer to enter the wheel.",
-            answer: '2',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 9,
-            category: 'Trivia',
-            icon: '👀',
-            title: 'Christmas Trivia',
-            message:
-              "What is the highest grossing Christmas film? (Harry Potter doesn't count) Get the right answer to enter the wheel.",
-            answer: 'Home Alone',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 10,
-            category: 'Fun Challenge',
-            icon: '❄️',
-            title: 'Christmas pics',
-            message:
-              'Send a Christmas themed picture of yourself into the channel for an entry onto the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 11,
-            category: 'Fun Challenge',
-            icon: '🎬',
-            title: 'Three-Word Movie Pitch',
-            message:
-              'Describe a favourite Christmas film using ONLY three words. If your teammates guesses which film it is, you both enter the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 12,
-            category: 'Shoutout',
-            icon: '😄',
-            title: 'Favourite Team Laugh',
-            message:
-              'Think back over the last 12 months: What was a funny meeting moment, memorable typo, pet cameo on video, or inside joke that genuinely made your day? Comment in the thread for an entry on the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 13,
-            category: 'Team Icebreaker',
-            icon: '🪴',
-            title: 'Desk Companion Check',
-            message:
-              'Share a photo of something that keeps you company while you work: a pet, a plant, a sculpture, or a cozy lamp. Post a picture for an entry on the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 14,
-            category: 'Riddle',
-            icon: '🕰️',
-            title: 'Calendar Brainteaser',
-            message:
-              'What occurs once in a minute, twice in a moment, and never in a thousand years? (You might not want to show people your answer). Get the right answer for a spin of the wheel.',
-            answer: 'The letter "M"!',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 15,
-            category: 'Year-End Reflection',
-            icon: '🏆',
-            title: 'A Quiet Win to Celebrate',
-            message:
-              'We often rush straight to the next deadline. Share one project, milestone, or habit from this year that you are genuinely proud of; no win is too small. Share for an entry on the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 16,
-            category: 'Team Icebreaker',
-            icon: '🚶',
-            title: 'Christmas shopping',
-            message:
-              "Not long to go! If you've got all your Christmas shopping done, you get an entry on the wheel. Let us know (we'll know if you're lying).",
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 17,
-            category: 'Fun Challenge',
-            icon: '✨',
-            title: 'Your Year in 3 Emojis',
-            message:
-              'Sum up your year in three emojis and post them in the team channel for an entry on the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 18,
-            category: 'Team Icebreaker',
-            icon: '🫖',
-            title: 'Warm Drinks',
-            message:
-              'Let us know your favourite warm drink to have at Christmas for an entry to the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 19,
-            category: 'Shoutout',
-            icon: '🤝',
-            title: 'Thank You for Teaching Me...',
-            message:
-              'Tag a colleague who taught you something helpful this year, whether it was a Kraken tip, a clearer way to communicate, or a fresh perspective on a tough problem.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 20,
-            category: 'Team Icebreaker',
-            icon: '🍲',
-            title: 'Ultimate Cold-Weather Comfort Meal',
-            message:
-              'When it is chilly outside, what is your #1 comfort meal, soup, or baked treat? Share the dish (and a link to the recipe if you have a favourite!). Share for an entry on the wheel.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 21,
-            category: 'Team Icebreaker',
-            icon: '🌙',
-            title: 'The best-worst Christmas Films',
-            message:
-              "There are some really cheesy Christmas films. What do you think is the worst Christmas film that you can't help but watch every year. Post your nominations in the channel and we'll vote for the top three best/worst who will enter the wheel.",
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 22,
-            category: 'Riddle',
-            icon: '✉️',
-            title: 'Riddle',
-            message:
-              'I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. I have roads, but no cars. What am I?',
-            answer: 'A map!',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 23,
-            category: 'Year-End Reflection',
-            icon: '🧭',
-            title: 'One Curiosity for Next Year',
-            message:
-              'Skip the pressure of strict resolutions! Instead, share one thing you are simply curious to try, read, visit, or explore in the new year.',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-          {
-            day: 24,
-            category: 'Year-End Celebration',
-            icon: '🥂',
-            title: 'Cheers to an Incredible Team!',
-            message:
-              'We made it through all 24 days. Thank you for the collaboration, kindness, creativity, and good laughs you bring to this team every single day.\n\nWishing you a restful, joyful break and a bright start to the new year! ✨\n\nEveryone gets a cheeky ThanksBen!!',
-            answer: '',
-            linkUrl: '',
-            linkLabel: '',
-          },
-        ],
-      };
+      let openedDays = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_OPENED) || '[]');
+        if (Array.isArray(saved)) openedDays = saved;
+      } catch (e) {}
 
-      // -----------------------------------------------------------------------
-      // 2. APPLICATION STATE (Defaults to Live December Date-Lock Mode)
-      // -----------------------------------------------------------------------
-      const urlParams = new URLSearchParams(window.location.search);
-      const isAdminSession = urlParams.get('edit') === '1';
+      function saveOpened() {
+        try { localStorage.setItem(STORAGE_KEY_OPENED, JSON.stringify(openedDays)); } catch (e) {}
+      }
 
-      let config = loadConfig();
-      let openedDays = loadOpenedDays();
-      let mode = 'live'; // Default to date-locked for teammates!
-      let isEditMode = false;
-      let activeModalDay = null;
-      let editingDayNumber = null;
-      let confirmCallback = null;
+      function isDayUnlocked(dayNum) {
+        if (isPreview) return true;
+        const now = new Date();
+        return now.getMonth() === 11 && dayNum <= now.getDate();
+      }
 
-      // -----------------------------------------------------------------------
-      // 3. DOM REFERENCES
-      // -----------------------------------------------------------------------
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+      }
+
       const elDoorsGrid = document.getElementById('doorsGrid');
-      const elCalendarTitle = document.getElementById('calendarTitle');
-      const elCalendarSubtitle = document.getElementById('calendarSubtitle');
       const elProgressCount = document.getElementById('progressCount');
       const elProgressBar = document.getElementById('progressBar');
       const elLiveDateStatus = document.getElementById('liveDateStatus');
-      const elAdminModeGroup = document.getElementById('adminModeGroup');
-      const elBtnModePreview = document.getElementById('btnModePreview');
-      const elBtnModeLive = document.getElementById('btnModeLive');
-      const elBtnToggleEdit = document.getElementById('btnToggleEdit');
-      const elBtnToggleEditText = document.getElementById('btnToggleEditText');
-      const elEditBanner = document.getElementById('editBanner');
-      const elInputTitle = document.getElementById('inputCalendarTitle');
-      const elInputSubtitle = document.getElementById('inputCalendarSubtitle');
-      const elFileImport = document.getElementById('fileImportInput');
-
-      // Day Modal Elements
       const elDayModal = document.getElementById('dayModal');
       const elModalIcon = document.getElementById('modalIcon');
       const elModalDayLabel = document.getElementById('modalDayLabel');
@@ -988,380 +244,116 @@
       const elBtnRevealAnswerText = document.getElementById('btnRevealAnswerText');
       const elRevealChevron = document.getElementById('revealChevron');
       const elModalAnswerBox = document.getElementById('modalAnswerBox');
-      const elModalLinkSection = document.getElementById('modalLinkSection');
-      const elModalLinkBtn = document.getElementById('modalLinkBtn');
-      const elModalLinkLabel = document.getElementById('modalLinkLabel');
-      const elBtnCopyPrompt = document.getElementById('btnCopyPrompt');
       const elCopyBtnText = document.getElementById('copyBtnText');
-      const elBtnQuickEditDay = document.getElementById('btnQuickEditDay');
-
-      // Editor Modal Elements
-      const elEditorModal = document.getElementById('editorModal');
-      const elEditorHeading = document.getElementById('editorModalHeading');
-      const elDayEditorForm = document.getElementById('dayEditorForm');
-      const elEditCategory = document.getElementById('editCategory');
-      const elEditIcon = document.getElementById('editIcon');
-      const elEditTitle = document.getElementById('editTitle');
-      const elEditMessage = document.getElementById('editMessage');
-      const elEditAnswer = document.getElementById('editAnswer');
-      const elEditLinkUrl = document.getElementById('editLinkUrl');
-      const elEditLinkLabel = document.getElementById('editLinkLabel');
-
-      // Confirm Modal Elements
-      const elConfirmModal = document.getElementById('confirmModal');
-      const elConfirmTitle = document.getElementById('confirmTitle');
-      const elConfirmMessage = document.getElementById('confirmMessage');
-      const elBtnConfirmCancel = document.getElementById('btnConfirmCancel');
-      const elBtnConfirmAccept = document.getElementById('btnConfirmAccept');
-
-      // Toast Container
       const elToastContainer = document.getElementById('toastContainer');
 
-      // Reveal admin controls only if ?edit=1 is present in URL
-      if (isAdminSession) {
-        elAdminModeGroup.classList.remove('hidden');
-        elAdminModeGroup.classList.add('inline-flex');
-        elBtnToggleEdit.classList.remove('hidden');
-        elBtnToggleEdit.classList.add('flex');
-        elBtnQuickEditDay.classList.remove('hidden');
-      }
-
-      // -----------------------------------------------------------------------
-      // 4. STORAGE HELPERS
-      // -----------------------------------------------------------------------
-      function cloneDefaultConfig() {
-        return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-      }
-
-      function loadConfig() {
-        if (!isAdminSession) {
-          // Always serve the canonical Biz-LDN doors embedded in the code for teammates
-          return cloneDefaultConfig();
-        }
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY_CONFIG);
-          if (!raw) return cloneDefaultConfig();
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.days) && parsed.days.length === 24) {
-            return parsed;
-          }
-        } catch (err) {
-          console.warn('Could not load saved calendar config, using defaults.', err);
-        }
-        return cloneDefaultConfig();
-      }
-
-      function saveConfig() {
-        try {
-          localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
-        } catch (err) {
-          console.warn('Could not save calendar config to localStorage.', err);
-        }
-      }
-
-      function loadOpenedDays() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY_OPENED);
-          if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            return parsed.filter((n) => Number.isInteger(n) && n >= 1 && n <= 24);
-          }
-        } catch (err) {
-          console.warn('Could not load opened doors state.', err);
-        }
-        return [];
-      }
-
-      function saveOpenedDays() {
-        try {
-          localStorage.setItem(STORAGE_KEY_OPENED, JSON.stringify(openedDays));
-        } catch (err) {
-          console.warn('Could not save opened doors to localStorage.', err);
-        }
-      }
-
-      // -----------------------------------------------------------------------
-      // 5. DATE-LOCK LOGIC
-      // -----------------------------------------------------------------------
-      function isDayUnlocked(dayNumber) {
-        if (mode === 'preview' || isEditMode) return true;
-        const now = new Date();
-        const currentMonth = now.getMonth(); // 11 = December
-        const currentDate = now.getDate();
-
-        if (currentMonth === 11) {
-          return dayNumber <= currentDate;
-        }
-        return false;
-      }
-
-      function getLiveDateStatusText() {
-        if (mode === 'preview') {
-          return 'Preview Mode (All 24 Doors Unlocked)';
-        }
-        const now = new Date();
-        const month = now.getMonth();
-        const date = now.getDate();
-        if (month === 11) {
-          const unlocked = Math.min(date, 24);
-          return `Today is Dec ${date} • Doors 1–${unlocked} Unlocked`;
-        }
-        const monthName = now.toLocaleString('en-GB', { month: 'short' });
-        return `Today is ${date} ${monthName} • Doors unlock daily Dec 1–24`;
-      }
-
-      // -----------------------------------------------------------------------
-      // 6. RENDERING UI
-      // -----------------------------------------------------------------------
-      function renderAll() {
-        renderHeader();
-        renderControls();
-        renderDoors();
-      }
-
-      function renderHeader() {
-        elCalendarTitle.textContent = config.title || DEFAULT_CONFIG.title;
-        elCalendarSubtitle.textContent = config.subtitle || DEFAULT_CONFIG.subtitle;
-        elInputTitle.value = config.title || '';
-        elInputSubtitle.value = config.subtitle || '';
-      }
-
-      function renderControls() {
-        elLiveDateStatus.textContent = getLiveDateStatusText();
-
-        if (mode === 'preview') {
-          elBtnModePreview.className =
-            'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 bg-champagne-500 text-pine-950 shadow-sm';
-          elBtnModeLive.className =
-            'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 text-cream-200/80 hover:text-white';
-        } else {
-          elBtnModeLive.className =
-            'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 bg-champagne-500 text-pine-950 shadow-sm';
-          elBtnModePreview.className =
-            'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 text-cream-200/80 hover:text-white';
-        }
-
-        // Progress tracker
-        const count = openedDays.length;
-        elProgressCount.textContent = `${count} / 24`;
-        elProgressBar.style.width = `${Math.round((count / 24) * 100)}%`;
-
-        // Edit Mode button & banner
-        if (isEditMode) {
-          elBtnToggleEdit.className =
-            'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all duration-200 flex items-center gap-2 shadow-sm bg-champagne-500 border-champagne-400 text-pine-950';
-          elBtnToggleEditText.textContent = 'Editing On';
-          elEditBanner.classList.remove('hidden');
-        } else if (isAdminSession) {
-          elBtnToggleEdit.className =
-            'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all duration-200 flex items-center gap-2 shadow-sm bg-pine-900/80 hover:bg-pine-800 border-champagne-500/40 text-champagne-300';
-          elBtnToggleEditText.textContent = 'Customize';
-          elEditBanner.classList.add('hidden');
-        }
-      }
-
-      const DOOR_ACCENT_STYLES = [
+      let activeDay = null;
+      const GRADIENTS = [
         'from-pine-800 to-pine-900',
         'from-pine-900 to-slatebg',
         'from-[#183f35] to-pine-900',
-        'from-[#132f38] to-pine-950',
+        'from-[#132f38] to-pine-950'
       ];
+
+      function updateStatusAndProgress() {
+        const now = new Date();
+        if (isPreview) {
+          elLiveDateStatus.textContent = 'Preview Mode (All 24 Doors Unlocked)';
+        } else if (now.getMonth() === 11) {
+          const unlocked = Math.min(now.getDate(), 24);
+          elLiveDateStatus.textContent = unlocked === 1
+            ? 'Today is Dec 1 • Door 1 Unlocked!'
+            : 'Today is Dec ' + now.getDate() + ' • Doors 1–' + unlocked + ' Unlocked';
+        } else {
+          elLiveDateStatus.textContent = 'Doors unlock daily Dec 1 – 24';
+        }
+        elProgressCount.textContent = openedDays.length + ' / 24';
+        elProgressBar.style.width = Math.round((openedDays.length / 24) * 100) + '%';
+      }
 
       function renderDoors() {
         elDoorsGrid.innerHTML = '';
         const now = new Date();
-        const isDecember = now.getMonth() === 11;
-        const todayDate = now.getDate();
+        const isDec = now.getMonth() === 11;
+        const today = now.getDate();
 
-        config.days.forEach((dayObj, index) => {
-          const isOpened = openedDays.includes(dayObj.day);
-          const unlocked = isDayUnlocked(dayObj.day);
-          const isToday = isDecember && dayObj.day === todayDate;
-          const isSpecialDay24 = dayObj.day === 24;
-          const gradientClass = isSpecialDay24
-            ? 'from-[#284d3b] via-pine-800 to-pine-950'
-            : DOOR_ACCENT_STYLES[index % DOOR_ACCENT_STYLES.length];
+        DAYS.forEach(function (d, idx) {
+          const opened = openedDays.indexOf(d.day) !== -1;
+          const unlocked = isDayUnlocked(d.day);
+          const isToday = isDec && d.day === today;
+          const isDay24 = d.day === 24;
+          const grad = isDay24 ? 'from-[#284d3b] via-pine-800 to-pine-950' : GRADIENTS[idx % GRADIENTS.length];
 
-          const doorScene = document.createElement('button');
-          doorScene.type = 'button';
-          doorScene.dataset.day = dayObj.day;
-          doorScene.setAttribute(
-            'aria-label',
-            isEditMode
-              ? `Edit December ${dayObj.day}: ${dayObj.title}`
-              : unlocked
-              ? `December ${dayObj.day}${isOpened ? ' (Opened)' : ''}: ${dayObj.title}`
-              : `December ${dayObj.day} (Locked until December ${dayObj.day})`
-          );
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'door-scene group relative w-full aspect-[4/4.6] rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne-400 select-none ' +
+            (opened ? 'is-opened ' : '') +
+            (!unlocked ? 'is-locked cursor-not-allowed' : 'cursor-pointer');
 
-          doorScene.className = [
-            'door-scene group relative w-full aspect-[4/4.6] rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne-400 select-none',
-            isOpened && !isEditMode ? 'is-opened' : '',
-            !unlocked && !isEditMode ? 'is-locked cursor-not-allowed' : 'cursor-pointer',
-            isEditMode ? 'is-edit' : '',
-          ].join(' ');
-
-          // Interior Card (Revealed behind the swung-open door)
-          const interior = document.createElement('div');
-          interior.className =
-            'absolute inset-0 rounded-2xl bg-gradient-to-br from-cream-50 to-cream-200 border-2 border-champagne-500/70 p-3.5 flex flex-col items-center justify-between text-center shadow-inner overflow-hidden';
-
-          interior.innerHTML = `
-            <span class="text-[10px] font-bold uppercase tracking-wider text-pine-900/60">
-              Dec ${dayObj.day}
-            </span>
-            <div class="my-auto flex flex-col items-center gap-1.5">
-              <span class="text-3xl sm:text-4xl drop-shadow-sm">${escapeHtml(dayObj.icon || '❄️')}</span>
-              <span class="text-xs font-serif font-bold text-pine-950 line-clamp-2 leading-tight px-1">
-                ${escapeHtml(dayObj.title)}
-              </span>
-            </div>
-            <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-pine-800 bg-champagne-500/20 px-2 py-0.5 rounded-full">
-              Open again
-            </span>
-          `;
-
-          // 3D Swinging Door Leaf
-          const leaf = document.createElement('div');
-          leaf.className = [
-            'door-leaf absolute inset-0 rounded-2xl border shadow-lg',
-            isToday && !isOpened
-              ? 'border-champagne-400 ring-2 ring-champagne-400/60'
-              : isSpecialDay24
-              ? 'border-champagne-400/80 ring-1 ring-champagne-400/40'
-              : unlocked
-              ? 'border-champagne-500/35'
-              : 'border-white/15',
-          ].join(' ');
-
-          // Door Front Face
-          const front = document.createElement('div');
-          front.className = [
-            'door-front absolute inset-0 rounded-2xl bg-gradient-to-br door-pattern p-3.5 flex flex-col justify-between overflow-hidden',
-            gradientClass,
-            !unlocked && !isEditMode ? 'opacity-70' : '',
-          ].join(' ');
-
-          let topBadgeHtml = '';
-          if (isEditMode) {
-            topBadgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-champagne-500 text-pine-950 text-[10px] font-bold shadow-sm">✎ Edit</span>`;
-          } else if (!unlocked) {
-            topBadgeHtml = `
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pine-950/70 border border-white/15 text-cream-200/80 text-[10px] font-medium">
-                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                Dec ${dayObj.day}
-              </span>`;
+          let badge = '<span class="text-[11px] text-champagne-300/60 font-medium tracking-wider uppercase">Dec</span>';
+          if (!unlocked) {
+            badge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pine-950/70 border border-white/15 text-cream-200/80 text-[10px] font-medium">🔒 Dec ' + d.day + '</span>';
           } else if (isToday) {
-            topBadgeHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-champagne-500 text-pine-950 text-[10px] font-bold shadow-sm">Today!</span>`;
-          } else if (isSpecialDay24) {
-            topBadgeHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-champagne-500/25 border border-champagne-400/50 text-champagne-300 text-[10px] font-semibold">Finale ✨</span>`;
-          } else {
-            topBadgeHtml = `<span class="text-[11px] text-champagne-300/60 font-medium tracking-wider uppercase">Dec</span>`;
+            badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-champagne-500 text-pine-950 text-[10px] font-bold shadow-sm">Today!</span>';
+          } else if (isDay24) {
+            badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-champagne-500/25 border border-champagne-400/50 text-champagne-300 text-[10px] font-semibold">Finale ✨</span>';
           }
 
-          front.innerHTML = `
-            <div class="flex items-center justify-between">
-              ${topBadgeHtml}
-              <span class="text-base opacity-80 group-hover:scale-110 transition-transform" aria-hidden="true">
-                ${escapeHtml(dayObj.icon || '❄️')}
-              </span>
-            </div>
+          btn.innerHTML =
+            '<div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-cream-50 to-cream-200 border-2 border-champagne-500/70 p-3.5 flex flex-col items-center justify-between text-center shadow-inner overflow-hidden">' +
+              '<span class="text-[10px] font-bold uppercase tracking-wider text-pine-900/60">Dec ' + d.day + '</span>' +
+              '<div class="my-auto flex flex-col items-center gap-1.5">' +
+                '<span class="text-3xl sm:text-4xl">' + escapeHtml(d.icon) + '</span>' +
+                '<span class="text-xs font-serif font-bold text-pine-950 line-clamp-2 leading-tight px-1">' + escapeHtml(d.title) + '</span>' +
+              '</div>' +
+              '<span class="text-[10px] font-semibold text-pine-800 bg-champagne-500/20 px-2 py-0.5 rounded-full">Open again</span>' +
+            '</div>' +
+            '<div class="door-leaf absolute inset-0 rounded-2xl border shadow-lg ' + (isToday && !opened ? 'border-champagne-400 ring-2 ring-champagne-400/60' : unlocked ? 'border-champagne-500/35' : 'border-white/15') + '">' +
+              '<div class="door-front absolute inset-0 rounded-2xl bg-gradient-to-br door-pattern p-3.5 flex flex-col justify-between overflow-hidden ' + grad + (!unlocked ? ' opacity-70' : '') + '">' +
+                '<div class="flex items-center justify-between">' + badge + '<span class="text-base opacity-80">' + escapeHtml(d.icon) + '</span></div>' +
+                '<div class="flex flex-col items-center justify-center my-auto"><span class="font-serif text-4xl sm:text-5xl font-bold ' + (isDay24 || isToday ? 'text-champagne-300' : 'text-cream-50') + ' leading-none">' + d.day + '</span></div>' +
+                '<div class="flex items-center justify-between"><span class="text-[10px] text-cream-200/55 truncate max-w-[75%]">' + escapeHtml(d.category) + '</span><span class="w-2 h-2 rounded-full bg-champagne-400/80"></span></div>' +
+              '</div>' +
+              '<div class="door-back absolute inset-0 rounded-2xl bg-pine-950 border border-champagne-500/40 flex items-center justify-center"><span class="font-serif text-champagne-500/30 text-3xl font-bold">' + d.day + '</span></div>' +
+            '</div>';
 
-            <div class="flex flex-col items-center justify-center my-auto">
-              <span class="font-serif text-4xl sm:text-5xl font-bold ${
-                isSpecialDay24 || isToday ? 'text-champagne-300' : 'text-cream-50'
-              } drop-shadow-sm leading-none">
-                ${dayObj.day}
-              </span>
-              ${
-                isEditMode
-                  ? `<span class="mt-2 text-[11px] text-cream-200/85 text-center line-clamp-1 px-1">${escapeHtml(
-                      dayObj.title
-                    )}</span>`
-                  : ''
-              }
-            </div>
+          btn.addEventListener('click', function () {
+            if (!isDayUnlocked(d.day)) {
+              btn.classList.remove('animate-shake');
+              void btn.offsetWidth;
+              btn.classList.add('animate-shake');
+              showToast('🔒 No peeking! Door ' + d.day + ' unlocks on December ' + d.day + '.');
+              return;
+            }
+            if (openedDays.indexOf(d.day) === -1) {
+              openedDays.push(d.day);
+              saveOpened();
+              updateStatusAndProgress();
+              btn.classList.add('is-opened');
+              const r = btn.getBoundingClientRect();
+              burstConfetti(r.left + r.width / 2, r.top + r.height / 2);
+              setTimeout(function () { openModal(d); }, 340);
+            } else {
+              openModal(d);
+            }
+          });
 
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] text-cream-200/55 truncate max-w-[75%]">
-                ${escapeHtml(dayObj.category)}
-              </span>
-              <span class="w-2 h-2 rounded-full bg-champagne-400/80 shadow-sm"></span>
-            </div>
-          `;
-
-          // Door Back Face
-          const back = document.createElement('div');
-          back.className =
-            'door-back absolute inset-0 rounded-2xl bg-pine-950 border border-champagne-500/40 flex items-center justify-center';
-          back.innerHTML = `<span class="font-serif text-champagne-500/30 text-3xl font-bold">${dayObj.day}</span>`;
-
-          leaf.appendChild(front);
-          leaf.appendChild(back);
-          doorScene.appendChild(interior);
-          doorScene.appendChild(leaf);
-
-          doorScene.addEventListener('click', (e) => handleDoorClick(dayObj, doorScene, e));
-
-          elDoorsGrid.appendChild(doorScene);
+          elDoorsGrid.appendChild(btn);
         });
       }
 
-      // -----------------------------------------------------------------------
-      // 7. DOOR INTERACTION & MODAL LOGIC
-      // -----------------------------------------------------------------------
-      function handleDoorClick(dayObj, doorElement) {
-        if (isEditMode) {
-          openEditorModal(dayObj.day);
-          return;
-        }
+      function openModal(d) {
+        activeDay = d;
+        elModalIcon.textContent = d.icon;
+        elModalDayLabel.textContent = 'December ' + d.day;
+        elModalCategoryBadge.textContent = d.category;
+        elModalTitle.textContent = d.title;
+        elModalMessage.textContent = d.message;
+        elCopyBtnText.textContent = 'Copy to Slack / Teams';
 
-        if (!isDayUnlocked(dayObj.day)) {
-          doorElement.classList.remove('animate-shake');
-          void doorElement.offsetWidth;
-          doorElement.classList.add('animate-shake');
-          showToast(
-            `🔒 No peeking! Door ${dayObj.day} unlocks on December ${dayObj.day}.`,
-            'info'
-          );
-          return;
-        }
-
-        const isFirstOpen = !openedDays.includes(dayObj.day);
-        if (isFirstOpen) {
-          openedDays.push(dayObj.day);
-          saveOpenedDays();
-          renderControls();
-          doorElement.classList.add('is-opened');
-
-          const rect = doorElement.getBoundingClientRect();
-          triggerConfettiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
-
-          setTimeout(() => {
-            openDayModal(dayObj.day);
-          }, 340);
-        } else {
-          openDayModal(dayObj.day);
-        }
-      }
-
-      function openDayModal(dayNumber) {
-        const dayObj = config.days.find((d) => d.day === dayNumber);
-        if (!dayObj) return;
-        activeModalDay = dayNumber;
-
-        elModalIcon.textContent = dayObj.icon || '❄️';
-        elModalDayLabel.textContent = `December ${dayObj.day}`;
-        elModalCategoryBadge.textContent = dayObj.category;
-        elModalTitle.textContent = dayObj.title;
-        elModalMessage.textContent = dayObj.message;
-
-        if (dayObj.answer && dayObj.answer.trim() !== '') {
+        if (d.answer) {
           elModalAnswerSection.classList.remove('hidden');
-          elModalAnswerBox.textContent = dayObj.answer;
+          elModalAnswerBox.textContent = d.answer;
           elModalAnswerBox.classList.add('hidden');
           elBtnRevealAnswerText.textContent = 'Reveal Answer';
           elRevealChevron.style.transform = 'rotate(0deg)';
@@ -1369,500 +361,114 @@
           elModalAnswerSection.classList.add('hidden');
         }
 
-        if (dayObj.linkUrl && dayObj.linkUrl.trim() !== '') {
-          elModalLinkSection.classList.remove('hidden');
-          elModalLinkBtn.href = dayObj.linkUrl.trim();
-          elModalLinkLabel.textContent =
-            (dayObj.linkLabel && dayObj.linkLabel.trim()) || 'Open Link';
-        } else {
-          elModalLinkSection.classList.add('hidden');
-        }
-
-        elCopyBtnText.textContent = 'Copy to Slack / Teams';
-
         elDayModal.classList.remove('hidden');
         elDayModal.classList.add('flex');
       }
 
-      function closeDayModal() {
+      function closeModal() {
         elDayModal.classList.add('hidden');
         elDayModal.classList.remove('flex');
-        activeModalDay = null;
       }
 
-      // -----------------------------------------------------------------------
-      // 8. COPY TO SLACK / TEAMS
-      // -----------------------------------------------------------------------
-      function copyCurrentPrompt() {
-        const dayObj = config.days.find((d) => d.day === activeModalDay);
-        if (!dayObj) return;
-
-        let shareText = `${dayObj.icon || '❄️'} *Day ${dayObj.day}: ${dayObj.title}* (${dayObj.category})\n\n${dayObj.message}`;
-        if (dayObj.linkUrl && dayObj.linkUrl.trim() !== '') {
-          shareText += `\n\n🔗 ${dayObj.linkLabel ? dayObj.linkLabel + ': ' : ''}${dayObj.linkUrl.trim()}`;
-        }
-
-        const copied = copyTextToClipboard(shareText);
-        if (copied) {
-          elCopyBtnText.textContent = 'Copied! ✓';
-          showToast('Prompt copied — ready to paste in Slack or Teams!', 'success');
-          setTimeout(() => {
-            elCopyBtnText.textContent = 'Copy to Slack / Teams';
-          }, 2200);
-        } else {
-          showToast('Could not copy automatically. Please select and copy the text.', 'error');
-        }
+      function showToast(msg) {
+        const t = document.createElement('div');
+        t.className = 'pointer-events-auto px-4 py-3 rounded-xl border border-champagne-500/60 bg-pine-950 text-cream-50 shadow-xl text-xs sm:text-sm font-medium transition-all duration-300';
+        t.textContent = msg;
+        elToastContainer.appendChild(t);
+        setTimeout(function () { t.remove(); }, 3000);
       }
 
-      function copyTextToClipboard(text) {
-        try {
-          const textarea = document.createElement('textarea');
-          textarea.value = text;
-          textarea.setAttribute('readonly', '');
-          textarea.style.position = 'fixed';
-          textarea.style.top = '-9999px';
-          textarea.style.left = '-9999px';
-          document.body.appendChild(textarea);
-          textarea.select();
-          textarea.setSelectionRange(0, textarea.value.length);
-          const success = document.execCommand('copy');
-          document.body.removeChild(textarea);
-          return success;
-        } catch (err) {
-          console.error('Copy failed:', err);
-          return false;
-        }
-      }
+      document.getElementById('btnCloseDayModal').addEventListener('click', closeModal);
+      elDayModal.addEventListener('click', function (e) { if (e.target === elDayModal) closeModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
-      // -----------------------------------------------------------------------
-      // 9. CUSTOMIZATION / EDITOR MODAL & JSON IMPORT/EXPORT
-      // -----------------------------------------------------------------------
-      function openEditorModal(dayNumber) {
-        const dayObj = config.days.find((d) => d.day === dayNumber);
-        if (!dayObj) return;
-        editingDayNumber = dayNumber;
+      elBtnRevealAnswer.addEventListener('click', function () {
+        const hidden = elModalAnswerBox.classList.contains('hidden');
+        elModalAnswerBox.classList.toggle('hidden', !hidden);
+        elBtnRevealAnswerText.textContent = hidden ? 'Hide Answer' : 'Reveal Answer';
+        elRevealChevron.style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
 
-        elEditorHeading.textContent = `Edit December ${dayObj.day}`;
+      document.getElementById('btnCopyPrompt').addEventListener('click', function () {
+        if (!activeDay) return;
+        const text = activeDay.icon + ' *Day ' + activeDay.day + ': ' + activeDay.title + '* (' + activeDay.category + ')\n\n' + activeDay.message;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        elCopyBtnText.textContent = 'Copied! ✓';
+        showToast('Prompt copied — ready to paste in Slack or Teams!');
+      });
 
-        const existingOpt = Array.from(elEditCategory.options).find(
-          (o) => o.value === dayObj.category
-        );
-        if (!existingOpt) {
-          const opt = document.createElement('option');
-          opt.value = dayObj.category;
-          opt.textContent = dayObj.category;
-          elEditCategory.appendChild(opt);
-        }
-        elEditCategory.value = dayObj.category;
-        elEditIcon.value = dayObj.icon || '❄️';
-        elEditTitle.value = dayObj.title || '';
-        elEditMessage.value = dayObj.message || '';
-        elEditAnswer.value = dayObj.answer || '';
-        elEditLinkUrl.value = dayObj.linkUrl || '';
-        elEditLinkLabel.value = dayObj.linkLabel || '';
-
-        elEditorModal.classList.remove('hidden');
-        elEditorModal.classList.add('flex');
-      }
-
-      function closeEditorModal() {
-        elEditorModal.classList.add('hidden');
-        elEditorModal.classList.remove('flex');
-        editingDayNumber = null;
-      }
-
-      function handleSaveDayEdit(e) {
-        e.preventDefault();
-        const dayObj = config.days.find((d) => d.day === editingDayNumber);
-        if (!dayObj) return;
-
-        dayObj.category = elEditCategory.value.trim() || 'Team Activity';
-        dayObj.icon = elEditIcon.value.trim() || '❄️';
-        dayObj.title = elEditTitle.value.trim() || `Day ${dayObj.day}`;
-        dayObj.message = elEditMessage.value.trim();
-        dayObj.answer = elEditAnswer.value.trim();
-        dayObj.linkUrl = elEditLinkUrl.value.trim();
-        dayObj.linkLabel = elEditLinkLabel.value.trim();
-
-        saveConfig();
+      document.getElementById('btnResetDoors').addEventListener('click', function () {
+        openedDays = [];
+        saveOpened();
+        updateStatusAndProgress();
         renderDoors();
-        closeEditorModal();
-        showToast(`Saved changes to December ${dayObj.day}!`, 'success');
-      }
+        showToast('All doors closed.');
+      });
 
-      function exportConfigAsJson() {
-        try {
-          const dataStr = JSON.stringify(config, null, 2);
-          const blob = new Blob([dataStr], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'biz-ldn-advent-calendar.json';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast('Calendar JSON exported!', 'success');
-        } catch (err) {
-          console.error('Export failed:', err);
-          showToast('Unable to export JSON file.', 'error');
-        }
-      }
-
-      function handleImportJson(e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function (evt) {
-          try {
-            const parsed = JSON.parse(evt.target.result);
-            if (!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 24) {
-              throw new Error('JSON must contain a "days" array with 24 entries.');
-            }
-
-            config = {
-              title: typeof parsed.title === 'string' ? parsed.title : DEFAULT_CONFIG.title,
-              subtitle:
-                typeof parsed.subtitle === 'string' ? parsed.subtitle : DEFAULT_CONFIG.subtitle,
-              days: parsed.days.map((d, idx) => ({
-                day: idx + 1,
-                category: String(d.category || 'Team Activity'),
-                icon: String(d.icon || '❄️'),
-                title: String(d.title || `Day ${idx + 1}`),
-                message: String(d.message || ''),
-                answer: String(d.answer || ''),
-                linkUrl: String(d.linkUrl || ''),
-                linkLabel: String(d.linkLabel || ''),
-              })),
-            };
-
-            saveConfig();
-            renderAll();
-            showToast('Calendar imported successfully!', 'success');
-          } catch (err) {
-            console.error('Import error:', err);
-            showToast('Invalid JSON file. Please choose a valid calendar export.', 'error');
-          } finally {
-            elFileImport.value = '';
-          }
-        };
-        reader.readAsText(file);
-      }
-
-      // -----------------------------------------------------------------------
-      // 10. CONFIRMATION MODAL & TOAST SYSTEM
-      // -----------------------------------------------------------------------
-      function openConfirmDialog(title, message, onConfirm) {
-        elConfirmTitle.textContent = title;
-        elConfirmMessage.textContent = message;
-        confirmCallback = onConfirm;
-        elConfirmModal.classList.remove('hidden');
-        elConfirmModal.classList.add('flex');
-      }
-
-      function closeConfirmDialog() {
-        elConfirmModal.classList.add('hidden');
-        elConfirmModal.classList.remove('flex');
-        confirmCallback = null;
-      }
-
-      function showToast(message, type = 'info') {
-        const toast = document.createElement('div');
-        const bgStyles =
-          type === 'success'
-            ? 'bg-pine-900 border-champagne-400 text-cream-50'
-            : type === 'error'
-            ? 'bg-red-950 border-red-400 text-red-50'
-            : 'bg-pine-950 border-champagne-500/60 text-cream-50';
-
-        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${bgStyles}`;
-        toast.textContent = message;
-        elToastContainer.appendChild(toast);
-
-        requestAnimationFrame(() => {
-          toast.classList.remove('translate-y-2', 'opacity-0');
-        });
-
-        setTimeout(() => {
-          toast.classList.add('translate-y-2', 'opacity-0');
-          setTimeout(() => toast.remove(), 300);
-        }, 3200);
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&')
-          .replace(/</g, '<')
-          .replace(/>/g, '>')
-          .replace(/"/g, '"')
-          .replace(/'/g, ''');
-      }
-
-      // -----------------------------------------------------------------------
-      // 11. GENTLY FALLING SNOW CANVAS
-      // -----------------------------------------------------------------------
+      // Snow & Confetti
       const snowCanvas = document.getElementById('snowCanvas');
       const snowCtx = snowCanvas.getContext('2d');
-      let snowflakes = [];
-
-      function resizeSnowCanvas() {
-        snowCanvas.width = window.innerWidth;
-        snowCanvas.height = window.innerHeight;
-        const targetCount = Math.min(75, Math.max(30, Math.floor(window.innerWidth / 22)));
-        if (snowflakes.length !== targetCount) {
-          snowflakes = Array.from({ length: targetCount }, () => ({
-            x: Math.random() * snowCanvas.width,
-            y: Math.random() * snowCanvas.height,
-            r: Math.random() * 2.2 + 0.8,
-            speedY: Math.random() * 0.65 + 0.25,
-            speedX: (Math.random() - 0.5) * 0.35,
-            opacity: Math.random() * 0.45 + 0.15,
-            driftPhase: Math.random() * Math.PI * 2,
-          }));
-        }
-      }
-
-      function animateSnow() {
-        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-
-        for (let i = 0; i < snowflakes.length; i++) {
-          const f = snowflakes[i];
-          f.driftPhase += 0.008;
-          f.y += f.speedY;
-          f.x += f.speedX + Math.sin(f.driftPhase) * 0.2;
-
-          if (f.y > snowCanvas.height + 5) {
-            f.y = -5;
-            f.x = Math.random() * snowCanvas.width;
-          }
-          if (f.x > snowCanvas.width + 5) f.x = -5;
-          if (f.x < -5) f.x = snowCanvas.width + 5;
-
-          snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snowCtx.fillStyle = `rgba(253, 251, 247, ${f.opacity})`;
-          snowCtx.fill();
-        }
-        requestAnimationFrame(animateSnow);
-      }
-
-      // -----------------------------------------------------------------------
-      // 12. CELEBRATORY CONFETTI BURST CANVAS
-      // -----------------------------------------------------------------------
       const confettiCanvas = document.getElementById('confettiCanvas');
       const confettiCtx = confettiCanvas.getContext('2d');
-      let confettiParticles = [];
-      let confettiAnimating = false;
+      let flakes = [], confetti = [], confettiRunning = false;
 
-      function resizeConfettiCanvas() {
-        confettiCanvas.width = window.innerWidth;
-        confettiCanvas.height = window.innerHeight;
+      function resize() {
+        snowCanvas.width = confettiCanvas.width = window.innerWidth;
+        snowCanvas.height = confettiCanvas.height = window.innerHeight;
+        flakes = Array.from({ length: 50 }, function () {
+          return { x: Math.random() * snowCanvas.width, y: Math.random() * snowCanvas.height, r: Math.random() * 2 + 0.8, sy: Math.random() * 0.6 + 0.25, sx: (Math.random() - 0.5) * 0.3, o: Math.random() * 0.4 + 0.15 };
+        });
       }
 
-      function triggerConfettiBurst(originX, originY) {
-        const colors = ['#d4af37', '#ebd282', '#fdfbf7', '#4ea88a', '#e8b98a'];
-        const count = 42;
-        for (let i = 0; i < count; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed = Math.random() * 6 + 2.5;
-          confettiParticles.push({
-            x: originX,
-            y: originY,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 2.5,
-            size: Math.random() * 5 + 3.5,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            rotation: Math.random() * 360,
-            rotationSpeed: (Math.random() - 0.5) * 12,
-            life: 1,
-            decay: Math.random() * 0.014 + 0.014,
-          });
-        }
-
-        if (!confettiAnimating) {
-          confettiAnimating = true;
-          animateConfetti();
-        }
+      function drawSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        flakes.forEach(function (f) {
+          f.y += f.sy; f.x += f.sx;
+          if (f.y > snowCanvas.height) { f.y = -4; f.x = Math.random() * snowCanvas.width; }
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = 'rgba(253,251,247,' + f.o + ')';
+          snowCtx.fill();
+        });
+        requestAnimationFrame(drawSnow);
       }
 
-      function animateConfetti() {
+      function burstConfetti(x, y) {
+        const cols = ['#d4af37', '#ebd282', '#fdfbf7', '#4ea88a'];
+        for (let i = 0; i < 36; i++) {
+          const a = Math.random() * Math.PI * 2, s = Math.random() * 5.5 + 2.5;
+          confetti.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, sz: Math.random() * 5 + 3, c: cols[i % cols.length], life: 1 });
+        }
+        if (!confettiRunning) { confettiRunning = true; drawConfetti(); }
+      }
+
+      function drawConfetti() {
         confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-
-        for (let i = confettiParticles.length - 1; i >= 0; i--) {
-          const p = confettiParticles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.16;
-          p.vx *= 0.985;
-          p.rotation += p.rotationSpeed;
-          p.life -= p.decay;
-
-          if (p.life <= 0) {
-            confettiParticles.splice(i, 1);
-            continue;
-          }
-
-          confettiCtx.save();
-          confettiCtx.translate(p.x, p.y);
-          confettiCtx.rotate((p.rotation * Math.PI) / 180);
-          confettiCtx.globalAlpha = Math.max(0, p.life);
-          confettiCtx.fillStyle = p.color;
-          confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
-          confettiCtx.restore();
-        }
-
-        if (confettiParticles.length > 0) {
-          requestAnimationFrame(animateConfetti);
-        } else {
-          confettiAnimating = false;
-          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-        }
+        confetti = confetti.filter(function (p) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life -= 0.02;
+          if (p.life <= 0) return false;
+          confettiCtx.globalAlpha = p.life;
+          confettiCtx.fillStyle = p.c;
+          confettiCtx.fillRect(p.x, p.y, p.sz, p.sz * 0.6);
+          return true;
+        });
+        if (confetti.length) requestAnimationFrame(drawConfetti);
+        else confettiRunning = false;
       }
 
-      // -----------------------------------------------------------------------
-      // 13. EVENT LISTENERS
-      // -----------------------------------------------------------------------
-      elBtnModePreview.addEventListener('click', () => {
-        mode = 'preview';
-        renderControls();
-        renderDoors();
-        showToast('Preview Mode active — all 24 doors unlocked.', 'info');
-      });
-
-      elBtnModeLive.addEventListener('click', () => {
-        mode = 'live';
-        renderControls();
-        renderDoors();
-        showToast('Live December Mode active.', 'info');
-      });
-
-      elBtnToggleEdit.addEventListener('click', () => {
-        isEditMode = !isEditMode;
-        renderControls();
-        renderDoors();
-      });
-
-      document.getElementById('btnDoneEditing').addEventListener('click', () => {
-        isEditMode = false;
-        renderControls();
-        renderDoors();
-      });
-
-      elInputTitle.addEventListener('input', (e) => {
-        config.title = e.target.value;
-        elCalendarTitle.textContent = config.title || DEFAULT_CONFIG.title;
-        saveConfig();
-      });
-
-      elInputSubtitle.addEventListener('input', (e) => {
-        config.subtitle = e.target.value;
-        elCalendarSubtitle.textContent = config.subtitle || DEFAULT_CONFIG.subtitle;
-        saveConfig();
-      });
-
-      document.getElementById('btnExportJson').addEventListener('click', exportConfigAsJson);
-      document.getElementById('btnImportJson').addEventListener('click', () => elFileImport.click());
-      elFileImport.addEventListener('change', handleImportJson);
-
-      document.getElementById('btnCloseAllTeam').addEventListener('click', () => {
-        openConfirmDialog(
-          'Close All Opened Doors?',
-          'This will swing your opened doors shut again (0 / 24) on your browser.',
-          () => {
-            openedDays = [];
-            saveOpenedDays();
-            renderControls();
-            renderDoors();
-            showToast('All doors have been closed.', 'info');
-          }
-        );
-      });
-
-      document.getElementById('btnResetDefaults').addEventListener('click', () => {
-        openConfirmDialog(
-          'Restore Biz-LDN Defaults?',
-          'This will restore the embedded Biz-LDN Advent Calendar doors.',
-          () => {
-            config = cloneDefaultConfig();
-            saveConfig();
-            renderAll();
-            showToast('Restored Biz-LDN default prompts.', 'info');
-          }
-        );
-      });
-
-      // Day Modal Listeners
-      document.getElementById('btnCloseDayModal').addEventListener('click', closeDayModal);
-      elDayModal.addEventListener('click', (e) => {
-        if (e.target === elDayModal) closeDayModal();
-      });
-
-      elBtnRevealAnswer.addEventListener('click', () => {
-        const isHidden = elModalAnswerBox.classList.contains('hidden');
-        if (isHidden) {
-          elModalAnswerBox.classList.remove('hidden');
-          elBtnRevealAnswerText.textContent = 'Hide Answer';
-          elRevealChevron.style.transform = 'rotate(180deg)';
-        } else {
-          elModalAnswerBox.classList.add('hidden');
-          elBtnRevealAnswerText.textContent = 'Reveal Answer';
-          elRevealChevron.style.transform = 'rotate(0deg)';
-        }
-      });
-
-      elBtnCopyPrompt.addEventListener('click', copyCurrentPrompt);
-
-      elBtnQuickEditDay.addEventListener('click', () => {
-        const dayToEdit = activeModalDay;
-        closeDayModal();
-        if (dayToEdit) {
-          openEditorModal(dayToEdit);
-        }
-      });
-
-      // Editor Modal Listeners
-      document.getElementById('btnCloseEditorModal').addEventListener('click', closeEditorModal);
-      document.getElementById('btnCancelEdit').addEventListener('click', closeEditorModal);
-      elEditorModal.addEventListener('click', (e) => {
-        if (e.target === elEditorModal) closeEditorModal();
-      });
-      elDayEditorForm.addEventListener('submit', handleSaveDayEdit);
-
-      // Confirmation Modal Listeners
-      elBtnConfirmCancel.addEventListener('click', closeConfirmDialog);
-      elBtnConfirmAccept.addEventListener('click', () => {
-        const fn = confirmCallback;
-        closeConfirmDialog();
-        if (typeof fn === 'function') fn();
-      });
-      elConfirmModal.addEventListener('click', (e) => {
-        if (e.target === elConfirmModal) closeConfirmDialog();
-      });
-
-      // Escape key support
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (!elConfirmModal.classList.contains('hidden')) closeConfirmDialog();
-          else if (!elEditorModal.classList.contains('hidden')) closeEditorModal();
-          else if (!elDayModal.classList.contains('hidden')) closeDayModal();
-        }
-      });
-
-      window.addEventListener('resize', () => {
-        resizeSnowCanvas();
-        resizeConfettiCanvas();
-      });
-
-      // -----------------------------------------------------------------------
-      // 14. INITIALIZE ON WINDOW LOAD
-      // -----------------------------------------------------------------------
-      window.addEventListener('load', () => {
-        resizeSnowCanvas();
-        resizeConfettiCanvas();
-        animateSnow();
-        renderAll();
-      });
+      // Render immediately on script parse
+      updateStatusAndProgress();
+      renderDoors();
+      resize();
+      drawSnow();
+      window.addEventListener('resize', resize);
     })();
   </script>
 </body>
